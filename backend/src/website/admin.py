@@ -1,12 +1,16 @@
-from flask import request, jsonify, Blueprint, current_app
-from zoneinfo import ZoneInfo
-from flask_login import login_required
-from datetime import datetime, date, time
-import os, json
 from . import db
 from .models import *
 from .functions import *
 from .admin_functions import *
+from .helper_functions import *
+from .admin_helper_functions import *
+from .admin_website_settings import *
+
+from flask import request, jsonify, Blueprint, current_app
+from zoneinfo import ZoneInfo
+from flask_login import login_required
+from datetime import datetime, date
+import os, json
 
 admin = Blueprint('admin', __name__,  url_prefix="/admin")
 
@@ -19,106 +23,74 @@ admin = Blueprint('admin', __name__,  url_prefix="/admin")
 @admin.route("/editaboutme", methods=["GET", "PUT"])
 @login_required
 def edit_about_me():
-    about = AboutMe.query.first()
     try:
+        about = AboutMe.query.first()
         if not about:
-            about = AboutMe()
-            db.session.add(about)
-
+            return jsonify({"error": "About Me content not found"}), 404
         if request.method == "GET":
             return jsonify({
                 "content": about.bio,
                 "updated_at": about.updated_at.isoformat(),
                 "abtme_pic_url": build_url(about.photo_url)
-            })
-  
-        content = request.form.get("content")
+            }), 200
 
-        if content:
-            about.bio = content
-
-        file = request.files.get("image")
-        if file and file.filename != "":
-            url, error = upload_image(file, "website_resources", file.filename)
-            if error:
-                return jsonify({"error": error}), 400
-            about.photo_url = url
-
-        about.updated_at = datetime.now()
-        db.session.commit()
-
-        return jsonify({
-            "message": "About Me updated",
-            "abtme_pic_url": build_url(about.photo_url)
-        }), 200
+        return update_about_me(about)
     
-    except Exception as e:
+    except Exception:
         db.session.rollback()
-        return jsonify({"error": str(e)}), 400
+        current_app.logger.exception("Failed to edit About Me")
+        return jsonify({"error": "Failed to edit About Me"}), 500
 
 @admin.route("/websiteresources", methods=["GET", "PUT"])
 @login_required
 def edit_site_resources():
-    resources = Website_Images.query.first()
     try:
+        resources = Website_Images.query.first()
         if not resources:
-            resources = Website_Images()
-            db.session.add(resources)
+            return jsonify({"error": "Website Settings content not found"}), 404
         if request.method == "GET":
             return jsonify({
                 "logo_image": build_url(resources.logo_image_url),
                 "banner_image": build_url(resources.banner_image_url)
-            })
+            }), 200
 
-        image_type = request.form.get("image_type")
-        file = request.files.get("image")
-
-        if file and file.filename != "":
-            url, error = upload_image(file, "website_resources", file.filename)
-            if error:
-                return jsonify({"error": error}), 400
-
-            if image_type == "logo":
-                resources.logo_image_url = url
-            elif image_type == "banner":
-                resources.banner_image_url = url
-
-        db.session.commit()
-
-        return jsonify({
-            "message": "Image updated",
-            "image_url": build_url(url)
-        }), 200
+        return update_website_settings(resources)
     
-    except Exception as e:
+    except Exception:
         db.session.rollback()
-        return jsonify({"error": str(e)}), 400
+        current_app.logger.exception("Failed to edit Website Resources")
+        return jsonify({"error": "Failed to edit Website Resources"}), 500
+
 
 #Blogs
 
 @admin.route("/displayallblogs", methods=["GET"])
 @login_required
 def show_all_blogs():
-    blogs = BlogPost.query.order_by(BlogPost.blog_date.desc()).all()
-
-    return jsonify({
-        "blogs": [
-            {
-                "id": blog.id,
-                "title": blog.title,
-                "slug": blog.slug,
-                "date_created": blog.blog_date.isoformat(),
-                "published": blog.published
-            }
-            for blog in blogs
-        ]
+    try: 
+        blogs = BlogPost.query.order_by(BlogPost.blog_date.desc()).all()
+        return jsonify({
+            "blogs": [
+                {
+                    "id": blog.id,
+                    "title": blog.title,
+                    "slug": blog.slug,
+                    "date_created": blog.blog_date.isoformat(),
+                    "published": blog.published
+                }
+                for blog in blogs
+            ]
     })
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.exception("Display all blogs error")
+        return jsonify({"error": "Failed to display all blogs"}), 500
 
 @admin.route("/deleteblog/<string:slug>", methods=["DELETE"])
 @login_required
 def delete_blog(slug):
-    blog = BlogPost.query.filter_by(slug=slug).first_or_404()
     try:
+        blog = BlogPost.query.filter_by(slug=slug).first_or_404()
         Tags.query.filter_by(blog_id=blog.id).delete()
         BlogContentBlock.query.filter_by(blog_id=blog.id).delete()
         db.session.delete(blog)
@@ -128,7 +100,14 @@ def delete_blog(slug):
     
     except Exception as e:
             db.session.rollback()
-            return jsonify({"error": str(e)}), 400
+            current_app.logger.exception("Delete Blog Error")
+            return jsonify({"error": "Failed to delete blog"}), 500
+
+
+
+
+
+    #ended
 
 @admin.route("/publishblog/<string:slug>", methods=["POST"])
 @login_required

@@ -33,6 +33,7 @@ def create_app():
     app.config["BACKEND_URL"] = os.getenv("BACKEND_URL")
     app.config["UPLOAD_FOLDER"] = "/var/data/uploads"
     app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
+    app.config["MAX_IMAGE_SIZE"] = 5 * 1024 * 1024
     app.config["UPLOAD_EXTENSIONS"] = {"png", "jpg", "jpeg", "webp"}
 
     @app.route("/uploads/<path:filename>")

@@ -61,6 +61,7 @@ book_genres = db.Table('book_genres', db.Column('book_id', db.Integer, db.Foreig
 class Book(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     isbn = db.Column(db.String(15))
+    eisbn = db.Column(db.String(15))
     title = db.Column(db.String(100), nullable=False)#cannont be null as this is what the routes use
     synopsis = db.Column(db.Text)
     book_image_url = db.Column(db.String(200))

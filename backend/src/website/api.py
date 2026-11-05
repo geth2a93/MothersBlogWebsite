@@ -1,6 +1,7 @@
 from flask import Blueprint, send_from_directory, request, jsonify, current_app, Response
 from .models import AboutMe
 from .functions import *
+from .helper_functions import *
 
 api = Blueprint('api', __name__, url_prefix="/api") 
 
@@ -105,39 +106,7 @@ def about():
 
 @api.route("/addsub", methods=["POST"])
 def add_subscriber():
-    try:
-        data = request.get_json()
-
-        if not data:
-            return jsonify({"error": "Missing data"}), 400
-
-        email = data.get("email", "").strip()
-        name = data.get("name", "").strip()
-
-        if not email:
-            return jsonify({"error": "Email required"}), 400
-
-        if len(email) > 50:
-            return jsonify({"error": "Email address too long"}), 400
-
-        if name and len(name) > 20:
-            return jsonify({"error": "Name is too long"}), 400
-
-        existing_subscriber = Subscribers.query.filter_by(email=email).first()
-
-        if existing_subscriber:
-            return jsonify({"error": "This email is already subscribed"}), 409
-
-        subscriber = Subscribers(email=email, name=name if name else None)
-
-        db.session.add(subscriber)
-        db.session.commit()
-
-        return jsonify({"message": "Successfully subscribed"}), 201
-
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({"error": str(e)}), 500
+    return create_sub()
 
 @api.route("/uploads/emails/<path:filename>")
 def uploaded_file(filename):
