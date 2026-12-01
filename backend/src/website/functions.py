@@ -274,7 +274,7 @@ def truncate_html(html, max_length):
     return text[:max_length] + "..."
 
 def get_videos(page, per_page=5):
-    pagination = Videos.query.order_by(Videos.id.dsc()).paginate(page=page, per_page=per_page, error_out=False)
+    pagination = Videos.query.order_by(Videos.id.desc()).paginate(page=page, per_page=per_page, error_out=False)
     data = []
     if pagination:
         for v in pagination.items:
