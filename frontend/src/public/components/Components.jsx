@@ -129,6 +129,7 @@ export function Navbar() {
           </div>
 
           <Link to="/teachingresources">Teaching Resources</Link>
+          <Link to="/videos">Videos</Link>
         </div>
       )}
     </nav>
