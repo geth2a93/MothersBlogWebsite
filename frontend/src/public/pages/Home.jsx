@@ -102,19 +102,13 @@ function Home() {
 
     </div>
 
-    <div className="coming-soon-cover-container">
-      {book?.image ? (
-        <img
-          src={book.image}
-          alt={book.title}
-          className="coming-soon-cover-image"
-        />
-      ) : (
-        <div className="coming-soon-cover-placeholder">
-          No Image Available
-        </div>
-      )}
-    </div>
+    <div className="home-newest-image-container">
+              <MediaRenderer
+                media="https://www.youtube.com/shorts/aoiIOPrVa_E"
+                title={book.title}
+                className="home-newest-image"
+              />
+            </div>
 
   </div>
 </section>
