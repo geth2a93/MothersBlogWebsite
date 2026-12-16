@@ -104,7 +104,7 @@ function Home() {
 
     <div className="home-newest-image-container">
               <MediaRenderer
-                media="https://www.youtube.com/shorts/aoiIOPrVa_E"
+                media="https://www.instagram.com/p/DaLqDhOJxYH/"
                 title={book.title}
                 className="home-newest-image"
               />
