@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
@@ -49,8 +49,24 @@ import NewVideo from './dashboard/videos/AddVideo.jsx';
 import NotFound from "./public/pages/NotFound";
 
 
+function SnowEffect() {
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://app.embed.im/snow.js";
+    script.defer = true;
+    document.body.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
+  }, []);
+
+  return null;
+}
+
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
+    <SnowEffect />
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
