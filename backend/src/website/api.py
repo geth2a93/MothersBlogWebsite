@@ -1,6 +1,7 @@
 from flask import Blueprint, send_from_directory, request, jsonify, current_app, Response
 from .models import AboutMe
 from .functions import *
+import os
 
 api = Blueprint('api', __name__, url_prefix="/api") 
 
