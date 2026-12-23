@@ -145,7 +145,7 @@ def uploaded_file(filename):
 
 @api.route("/uploads/website_resources/<path:filename>")
 def uploaded_website_file(filename):
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"], filename)
+    return send_from_directory(os.path.join(current_app.config["UPLOAD_FOLDER"], "website_resources"), filename)
 
 
 
