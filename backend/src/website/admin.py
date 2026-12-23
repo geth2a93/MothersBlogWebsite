@@ -701,9 +701,14 @@ def edit_book(slug):
         book_title = data.get("title")
         if not book_title:
             return jsonify({"error": "No title"}), 400
-    
+
+        old_title = strip_html(book.title)
+        new_title = strip_html(book_title)
+        
+        if new_title != old_title:
+            book.slug = generate_unique_slug(Book, title)
+            
         book.title = book_title
-        book.slug = generate_unique_slug(Book, book_title)
         book.synopsis = data.get("synopsis", book.synopsis)
     
         isbn = data.get("isbn", "").strip()
