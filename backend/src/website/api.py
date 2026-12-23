@@ -143,6 +143,12 @@ def add_subscriber():
 def uploaded_file(filename):
     return send_from_directory(current_app.config["UPLOAD_FOLDER"], filename)
 
+@api.route("/uploads/website_resources/<path:filename>")
+def uploaded_file(filename):
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"], filename)
+
+
+
 @api.route("/sitemap.xml", methods=["GET"])
 def sitemap():
     return Response(site_map(), mimetype="application/xml")
